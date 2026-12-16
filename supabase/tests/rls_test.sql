@@ -93,5 +93,11 @@ update public.posts set body = 'hacked';
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from public.posts where body = 'hacked') = 0, 'friend cannot edit others post');
 
+-- Deleting an account removes everything that person owns
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.delete_my_account();
 reset role;
+select pg_temp.check((select count(*) from public.profiles where username = 'bob') = 0, 'deleted account profile gone');
+select pg_temp.check((select count(*) from public.comments) = 0, 'deleted account comments gone');
+select pg_temp.check((select count(*) from public.friendships) = 0, 'deleted account friendships gone');
 \echo ALL RLS TESTS PASSED

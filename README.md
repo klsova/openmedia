@@ -31,7 +31,7 @@ Friendships can only be created by accepting a request or an invite link.
    ```sh
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 3. In the Supabase dashboard, under Authentication > URL Configuration, add your web URL
@@ -70,5 +70,5 @@ up to 10 photos (resized, location data stripped), all-friends or close-friends 
 feed that ends, comments with one level of replies, hearts with the count shown only to the author,
 activity notifications, friend profiles, reporting posts.
 
-Next: push notifications, data export and account deletion, an admin page for reports, Apple and Google
+Also done: data export and account deletion. Next: push notifications, an admin page for reports, Apple and Google
 sign-in, and app store builds with EAS.
