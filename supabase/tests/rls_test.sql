@@ -25,7 +25,11 @@ set role authenticated;
 
 -- Alice posts; nobody else can see it yet
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
-insert into public.posts (author, body) values (auth.uid(), 'hello friends');
+insert into public.posts (author, body) values (auth.uid(), 'hello friends') returning id;
+-- Soft delete of a just-made post works too
+insert into public.posts (author, body) values (auth.uid(), 'oops') ;
+update public.posts set deleted_at = now() where body = 'oops';
+delete from public.posts where body = 'oops';
 select pg_temp.check((select count(*) from public.posts) = 1, 'author sees own post');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select pg_temp.check((select count(*) from public.posts) = 0, 'stranger cannot see post');
