@@ -70,5 +70,5 @@ up to 10 photos (resized, location data stripped), all-friends or close-friends 
 feed that ends, comments with one level of replies, hearts with the count shown only to the author,
 activity notifications, friend profiles, reporting posts.
 
-Also done: data export and account deletion. Next: push notifications, an admin page for reports, Apple and Google
+Also done: data export and account deletion, phone push notifications (needs `npx eas-cli init` once for an Expo project id). Next: an admin page for reports, Apple and Google
 sign-in, and app store builds with EAS.

@@ -59,8 +59,15 @@ insert into public.comments (post_id, author, body) select id, auth.uid(), 'nice
 
 -- Alice gets notifications and the count
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.push_tokens (token, user_id, platform) values ('ExponentPushToken[alice]', auth.uid(), 'ios');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+insert into public.comments (post_id, author, body) select id, auth.uid(), 'second!' from public.posts where body = 'hello friends';
+reset role;
+select pg_temp.check((select count(*) from net.sent where body->0->>'to' = 'ExponentPushToken[alice]' and body->0->>'body' = 'Bob commented on your post') = 1, 'push sent to author phone');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check(public.reaction_count((select id from public.posts limit 1)) = 1, 'author sees reaction count');
-select pg_temp.check((select count(*) from public.notifications where type in ('comment','reaction')) = 2, 'author notified of comment and reaction');
+select pg_temp.check((select count(*) from public.notifications where type in ('comment','reaction')) = 3, 'author notified of comments and reaction');
 
 -- Close-friends post hidden from Bob
 insert into public.posts (author, body, audience) values (auth.uid(), 'close only', 'close');
@@ -79,7 +86,7 @@ select pg_temp.check((select display_name from public.invite_preview('testcode')
 select pg_temp.check((select count(*) from public.get_feed()) = 0, 'carol sees nothing before invite');
 select public.accept_invite('testcode');
 select pg_temp.check((select count(*) from public.get_feed()) = 1, 'carol sees friends post after invite');
-select pg_temp.check((select count(*) from public.comments) = 1, 'carol sees comments on visible post');
+select pg_temp.check((select count(*) from public.comments) = 2, 'carol sees comments on visible post');
 
 -- Mute hides from feed, block removes friendship
 select public.block_user('00000000-0000-0000-0000-00000000000a');

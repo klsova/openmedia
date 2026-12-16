@@ -3,10 +3,13 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { BellIcon, FriendsIcon, HomeIcon, MeIcon } from '@/components/icons';
 import { unreadCount } from '@/lib/api';
+import { useUserId } from '@/lib/auth';
+import { usePushNotifications } from '@/lib/push';
 import { useColors } from '@/lib/theme';
 
 export default function TabLayout() {
   const c = useColors();
+  usePushNotifications(useUserId());
   const { data: unread } = useQuery({
     queryKey: ['notifications', 'unread'],
     queryFn: unreadCount,

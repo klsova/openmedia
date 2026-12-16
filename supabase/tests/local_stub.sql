@@ -18,3 +18,9 @@ alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
   $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'),1)-1] $$;
 grant usage on schema auth, storage, public to authenticated, anon;
+
+-- Stand-in for pg_net: records outgoing requests instead of sending them.
+create schema if not exists net;
+create table net.sent (url text, body jsonb, headers jsonb);
+create function net.http_post(url text, body jsonb, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+returns bigint language sql as $$ insert into net.sent values (url, body, headers); select 1::bigint $$;

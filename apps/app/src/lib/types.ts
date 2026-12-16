@@ -6,6 +6,7 @@ export type Profile = {
   bio: string | null;
   city: string | null;
   birth_year: number | null;
+  push_enabled: boolean;
   created_at: string;
 };
 

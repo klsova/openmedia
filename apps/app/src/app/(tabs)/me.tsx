@@ -4,11 +4,12 @@ import { View } from 'react-native';
 
 import { Avatar, Button, Card, ErrorText, Input, Row, Screen, T } from '@/components/ui';
 import { deleteAccount, downloadExport } from '@/lib/account';
+import { setPushEnabled } from '@/lib/push';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/lib/theme';
 
 export default function Me() {
-  const { profile, session, signOut } = useAuth();
+  const { profile, session, signOut, refreshProfile } = useAuth();
   const [busy, setBusy] = useState<null | 'export' | 'delete'>(null);
   const [error, setError] = useState<unknown>(null);
   const [confirming, setConfirming] = useState(false);
@@ -45,6 +46,19 @@ export default function Me() {
         <T variant="heading">Account</T>
         <T variant="small" muted>Signed in as {session?.user.email}</T>
         <Button kind="secondary" title="Sign out" onPress={signOut} />
+      </Card>
+
+      <Card>
+        <T variant="heading">Notifications</T>
+        <T variant="small" muted>
+          Phone notifications only for friend requests, comments, replies and hearts on your posts.
+          Never for anything else.
+        </T>
+        <Button
+          kind="secondary"
+          title={profile.push_enabled ? 'Turn phone notifications off' : 'Turn phone notifications on'}
+          onPress={() => run('export', async () => { await setPushEnabled(profile.id, !profile.push_enabled); await refreshProfile(); })}
+        />
       </Card>
 
       <Card>
