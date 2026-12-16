@@ -104,6 +104,28 @@ update public.posts set body = 'hacked';
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from public.posts where body = 'hacked') = 0, 'friend cannot edit others post');
 
+-- Moderation: only admins can list and act on reports
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+insert into public.reports (reporter, post_id, reason)
+  select auth.uid(), id, 'test report' from public.posts where body = 'hello friends';
+do $$ begin
+  begin perform public.list_reports(); raise exception 'FAIL: non-admin listed reports';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok: non-admin cannot list reports';
+  end;
+end $$;
+reset role;
+insert into public.admins values ('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.check((select count(*) from public.list_reports()) = 1, 'admin sees open report');
+select public.resolve_report((select id from public.list_reports() limit 1), 'hide');
+select pg_temp.check((select count(*) from public.list_reports()) = 0, 'resolved report leaves the queue');
+reset role;
+select pg_temp.check((select deleted_at is not null from public.posts where body = 'hello friends'), 'hide removes the post');
+set role authenticated;
+
 -- Deleting an account removes everything that person owns
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select public.delete_my_account();
