@@ -4,6 +4,9 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end $$;
+-- Like hosted Supabase: pgcrypto is installed in "extensions", which is not on the search path.
+create schema extensions;
+create extension pgcrypto with schema extensions;
 create schema auth;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as

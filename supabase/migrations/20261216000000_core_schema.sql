@@ -2,7 +2,9 @@
 -- Every visibility rule goes through public.are_friends(a, b) and Row Level Security,
 -- so the app cannot leak a post to a non-friend even if client code has a bug.
 
-create extension if not exists pgcrypto;
+-- On hosted Supabase, pgcrypto lives in the "extensions" schema.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------------------------------------------------------------------------
 -- Profiles
@@ -47,7 +49,7 @@ create unique index friend_requests_one_pending
   where status = 'pending';
 
 create table public.invites (
-  code        text primary key default translate(encode(gen_random_bytes(9), 'base64'), '+/', '-_'),
+  code        text primary key default translate(encode(extensions.gen_random_bytes(9), 'base64'), '+/', '-_'),
   created_by  uuid not null references public.profiles (id) on delete cascade,
   expires_at  timestamptz not null default now() + interval '14 days',
   max_uses    int not null default 10 check (max_uses between 1 and 100),
